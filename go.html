@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Переход…</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font: 15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+      background: #f6f8fb;
+      color: #0a1020;
+    }
+    .box {
+      text-align: center;
+      padding: 32px 40px;
+      border: 1px solid #e3e8ef;
+      background: #fff;
+      box-shadow: 0 4px 16px rgba(10, 16, 32, 0.06);
+      max-width: 400px;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #1a4fd6;
+      animation: pulse 1s ease-in-out infinite;
+      margin-right: 8px;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    a { color: #1a4fd6; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div><span class="dot"></span>Переходим на сайт партнёра…</div>
+    <p id="fallback" style="display:none;color:#5b6577;font-size:13px;margin-top:16px">
+      Если ничего не произошло — <a id="manual" href="#">нажмите сюда</a>.
+    </p>
+  </div>
+
+  <script>
+    const refTag = "vp";
+    const id = new URLSearchParams(location.search).get("id");
+
+    function buildTarget(landingUrl) {
+      const sep = landingUrl.includes("?") ? "&" : "?";
+      return landingUrl + sep + "ref=" + refTag + "&subid=" + encodeURIComponent(id);
+    }
+
+    function goHome() {
+      location.replace("index.html");
+    }
+
+    async function redirect() {
+      if (!id) return goHome();
+
+      try {
+        const response = await fetch("data/services.json", { cache: "no-cache" });
+        const list = await response.json();
+        const service = list.find((s) => s.id === id);
+        if (!service) return goHome();
+
+        const target = buildTarget(service.landingUrl);
+        document.getElementById("manual").href = target;
+
+        setTimeout(() => {
+          document.getElementById("fallback").style.display = "block";
+        }, 1500);
+
+        location.replace(target);
+      } catch (err) {
+        goHome();
+      }
+    }
+
+    redirect();
+  </script>
+</body>
+</html>

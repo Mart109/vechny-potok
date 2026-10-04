@@ -1,0 +1,29 @@
+[
+  {
+    "id": "institute-vechnogo-obucheniya",
+    "category": "Обучение",
+    "site": "Институт вечного обучения",
+    "landingUrl": "https://institute.example.com/",
+    "payUrl": "https://institute.example.com/pay",
+    "commission": 15,
+    "note": "Курсы повышения квалификации"
+  },
+  {
+    "id": "clean-pro",
+    "category": "Клининг",
+    "site": "CleanPro",
+    "landingUrl": "https://cleanpro.example.com/",
+    "payUrl": "https://cleanpro.example.com/order",
+    "commission": 10,
+    "note": "Уборка офисов и квартир"
+  },
+  {
+    "id": "vodoprovod-stroy",
+    "category": "Строительство",
+    "site": "ВодопроводСтрой",
+    "landingUrl": "https://vp-stroy.example.com/",
+    "payUrl": "https://vp-stroy.example.com/estimate",
+    "commission": 7,
+    "note": "Монтаж водопроводов под ключ"
+  }
+]

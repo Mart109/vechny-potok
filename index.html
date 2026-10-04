@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вечный поток — каталог услуг</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+            <path d="M4 18 L12 6 L20 18"/>
+          </svg>
+        </span>
+        <span class="brand-name">
+          Вечный поток
+          <small>Партнёрский каталог</small>
+        </span>
+      </a>
+      <nav class="nav">
+        <a href="index.html">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="square">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+          </svg>
+          Каталог
+        </a>
+        <a href="partner.html">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="square">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          Добавить сайт
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="inner">
+      <span class="eyebrow">Партнёрская программа</span>
+      <h1>Каталог услуг с прозрачной долей с каждой оплаты</h1>
+      <p>
+        Скопируйте короткую или полную ссылку на нужный сайт. Клиент переходит,
+        оплачивает — вы получаете процент. Минимум 5%, без скрытых условий.
+      </p>
+
+      <div class="stats">
+        <div class="stat"><b id="stat-count">—</b><span>Услуг в каталоге</span></div>
+        <div class="stat"><b>5–50%</b><span>Доля партнёра</span></div>
+        <div class="stat"><b>Раз в месяц</b><span>Выплаты</span></div>
+        <div class="stat"><b>0 ₽</b><span>За размещение</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="square">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M20 20 L16 16"/>
+        </svg>
+        <input id="search" type="search" placeholder="Поиск: услуга или сайт…"
+               autocomplete="off">
+      </div>
+      <div class="table-meta" id="table-meta"></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Категория</th>
+            <th>Сайт</th>
+            <th>Короткая ссылка → лендинг</th>
+            <th>Полная ссылка → оплата</th>
+            <th style="text-align:right">Доля</th>
+          </tr>
+        </thead>
+        <tbody id="services-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <div>© Вечный поток</div>
+      <div class="links">
+        <a href="index.html">Каталог</a>
+        <a href="partner.html">Добавить сайт</a>
+        <a href="consent.html">Соглашение</a>
+        <a href="admin.html">Админ</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

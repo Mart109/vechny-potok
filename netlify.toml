@@ -1,0 +1,16 @@
+name = "vechny-potok-api"
+main = "go/worker.js"
+compatibility_date = "2026-09-01"
+
+[vars]
+SITE_ORIGIN = "https://vechny-potok.pages.dev"
+SITE_NAME   = "Вечный поток"
+FROM_EMAIL  = "noreply@vechny-potok.ru"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vechny-potok"
+database_id = "ВСТАВЬ_СЮДА_ID_ИЗ_WRANGLER_D1_CREATE"
+
+[observability]
+enabled = true

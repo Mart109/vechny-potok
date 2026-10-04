@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Добавить сайт — Вечный поток</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+          async defer></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.4" stroke-linecap="square">
+            <path d="M4 18 L12 6 L20 18"/>
+          </svg>
+        </span>
+        <span class="brand-name">
+          Вечный поток
+          <small>Партнёрский каталог</small>
+        </span>
+      </a>
+      <nav class="nav">
+        <a href="index.html">Каталог</a>
+        <a href="consent.html">Соглашение</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="inner">
+      <span class="eyebrow">Регистрация партнёра</span>
+      <h1>Добавьте свой сайт в каталог</h1>
+      <p>
+        Заполните поля, прочитайте соглашение и подтвердите передачу доли
+        с оплат клиентов. Минимум — 5%, максимум — 50%.
+      </p>
+    </div>
+  </section>
+
+  <main>
+    <form id="partner-form" class="form-shell" novalidate>
+
+      <section class="form-section">
+        <h2><span class="step">1</span> О сайте</h2>
+        <p>Как ваша услуга выглядит и куда ведут ссылки.</p>
+
+        <div class="grid">
+          <div class="field">
+            <label for="site">Название сайта или компании</label>
+            <input id="site" name="site" type="text" required
+                   autocomplete="organization"
+                   placeholder="Институт вечного обучения">
+          </div>
+
+          <div class="field">
+            <label for="category">Категория услуги</label>
+            <input id="category" name="category" type="text" required
+                   autocomplete="off"
+                   placeholder="Обучение, клининг, строительство…">
+          </div>
+
+          <div class="field field-wide">
+            <label for="landingUrl">Адрес главной страницы (лендинг)</label>
+            <input id="landingUrl" name="landingUrl" type="url" required
+                   autocomplete="url"
+                   placeholder="https://example.com/">
+            <div class="hint">Сюда ведёт короткая ссылка из каталога.</div>
+          </div>
+
+          <div class="field field-wide">
+            <label for="payUrl">Адрес страницы оплаты</label>
+            <input id="payUrl" name="payUrl" type="url" required
+                   autocomplete="url"
+                   placeholder="https://example.com/pay">
+            <div class="hint">Сюда ведёт полная ссылка. Метки дописываются в самый конец.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2><span class="step">2</span> Условия и связь</h2>
+        <p>Какую долю вы передаёте и куда присылать подтверждение.</p>
+
+        <div class="grid">
+          <div class="field">
+            <label for="commission">Доля «Вечного потока», %</label>
+            <input id="commission" name="commission" type="number"
+                   min="5" max="50" value="10" step="1" required
+                   autocomplete="off">
+            <div class="hint">От 5 до 50% с каждой оплаты клиента, пришедшего по метке.</div>
+          </div>
+
+          <div class="field">
+            <label for="email">Email для подтверждения и выплат</label>
+            <input id="email" name="email" type="email" required
+                   autocomplete="email"
+                   placeholder="you@example.com">
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2><span class="step">3</span> Подтверждение передачи доли</h2>
+        <p>Прочитайте соглашение и подтвердите условия.</p>
+
+        <div class="consent-box">
+          <div class="consent-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="square">
+              <path d="M6 3h9l5 5v13H6z"/>
+              <path d="M15 3v5h5"/>
+              <path d="M9 13h6M9 17h6"/>
+            </svg>
+          </div>
+
+          <div class="consent-body">
+            <div id="timer" class="consent-timer">Прочитайте соглашение…</div>
+
+            <label class="consent-check" for="agree">
+              <input id="agree" type="checkbox">
+              <span>
+                Я прочитал
+                <a href="consent.html" target="_blank" rel="noopener">соглашение партнёра</a>
+                и подтверждаю передачу «Вечному потоку» указанной доли
+                с каждой оплаты клиентов, пришедших по меткам
+                <code>ref=vp</code> и <code>subid</code>.
+              </span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button id="submit" class="btn" type="submit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="square">
+            <path d="M5 12l5 5L20 7"/>
+          </svg>
+          Зарегистрировать сайт
+        </button>
+        <p id="status"></p>
+      </div>
+    </form>
+
+    <section id="result" class="result-card" hidden>
+      <h2>Ваши ссылки готовы</h2>
+      <p>
+        Идентификатор и метки сгенерированы. Скопируйте ссылки и вставьте их
+        в свой сайт. Сайт появится в каталоге после подтверждения почты.
+      </p>
+
+      <dl class="result-list">
+        <dt>Идентификатор</dt>
+        <dd>
+          <code data-field="id"></code>
+          <button class="icon-btn" data-copy="id" type="button">копировать</button>
+        </dd>
+
+        <dt>Короткая ссылка (лендинг)</dt>
+        <dd>
+          <code data-field="short"></code>
+          <button class="icon-btn" data-copy="short" type="button">копировать</button>
+        </dd>
+
+        <dt>Полная ссылка (оплата)</dt>
+        <dd>
+          <code data-field="full"></code>
+          <button class="icon-btn" data-copy="full" type="button">копировать</button>
+        </dd>
+
+        <dt>Кнопка для сайта</dt>
+        <dd>
+          <code data-field="snippet"></code>
+          <button class="icon-btn" data-copy="snippet" type="button">копировать</button>
+        </dd>
+      </dl>
+
+      <p class="result-note">
+        Вставьте третий вариант (кнопку) на свой сайт. Метки
+        <code>ref=vp</code> и <code>subid</code> уже внутри — не удаляйте их.
+        Потеряете ссылку — вернитесь сюда и напишите нам email.
+      </p>
+    </section>
+
+    <section id="waiting" class="result-card" hidden>
+      <h2>Осталось подтвердить почту</h2>
+      <p>
+        Мы отправили письмо на <strong data-email></strong>.
+        Откройте его и нажмите «Подтвердить почту» — после этого сайт
+        появится в каталоге и начнёт принимать клиентов.
+      </p>
+      <p class="result-note">
+        Письма нет? Проверьте папку «Спам». Если не пришло за 5 минут —
+        напишите на почту поддержки, мы вышлем повторно.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <div>© Вечный поток</div>
+      <div class="links">
+        <a href="index.html">Каталог</a>
+        <a href="partner.html">Добавить сайт</a>
+        <a href="consent.html">Соглашение</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/consent.js"></script>
+  <script src="js/partner.js"></script>
+</body>
+</html>
