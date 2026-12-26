@@ -1,16 +1,14 @@
-name = "vechny-potok-api"
-main = "go/worker.js"
-compatibility_date = "2026-09-01"
+[build]
+  publish = "."
 
-[vars]
-SITE_ORIGIN = "https://vechny-potok.pages.dev"
-SITE_NAME   = "Вечный поток"
-FROM_EMAIL  = "noreply@vechny-potok.ru"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "clipboard-write=(self)"
 
-[[d1_databases]]
-binding = "DB"
-database_name = "vechny-potok"
-database_id = "ВСТАВЬ_СЮДА_ID_ИЗ_WRANGLER_D1_CREATE"
-
-[observability]
-enabled = true
+[[redirects]]
+  from = "/go/:id"
+  to = "/go.html?id=:id"
+  status = 200

@@ -1,0 +1,16 @@
+name = "vechny-potok-api"
+main = "go/worker.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+SITE_ORIGIN = "https://vechny-potok.pages.dev"
+SITE_NAME = "Ввысь"
+FROM_EMAIL  = "onboarding@resend.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vechny-potok"
+database_id = "пОКА оСТАВЛЮ тАК"
+
+[observability]
+enabled = true

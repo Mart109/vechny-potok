@@ -1,168 +1,173 @@
-const catalogPath = "data/services.json";
-const refTag = "vp";
+(function () {
+  "use strict";
 
-let allServices = [];
-let currentQuery = "";
+  let allServices = [];
+  let currentQuery = "";
 
-function shortLinkFor(id) {
-  return new URL("go.html?id=" + encodeURIComponent(id), location.href).toString();
-}
-
-function fullLinkFor(service) {
-  const sep = service.payUrl.includes("?") ? "&" : "?";
-  return service.payUrl + sep
-    + "ref=" + refTag
-    + "&subid=" + encodeURIComponent(service.id);
-}
-
-function visibleServices() {
-  if (!currentQuery) return allServices;
-  const needle = currentQuery.toLowerCase();
-  return allServices.filter((s) =>
-    s.site.toLowerCase().includes(needle) ||
-    s.category.toLowerCase().includes(needle)
-  );
-}
-
-function iconCopy() {
-  return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" ' +
-    'stroke="currentColor" stroke-width="2" stroke-linecap="square">' +
-    '<rect x="9" y="9" width="11" height="11"/>' +
-    '<path d="M5 15V5h10"/></svg>';
-}
-
-function iconCheck() {
-  return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" ' +
-    'stroke="currentColor" stroke-width="2.4" stroke-linecap="square">' +
-    '<path d="M5 12l5 5L20 7"/></svg>';
-}
-
-function makeLinkCell(url) {
-  const cell = document.createElement("td");
-  const wrapper = document.createElement("div");
-  wrapper.className = "link-cell";
-
-  const link = document.createElement("a");
-  link.href = url;
-  link.target = "_blank";
-  link.rel = "noopener";
-  link.className = "url";
-  link.textContent = url.replace(/^https?:\/\//, "");
-
-  const button = document.createElement("button");
-  button.className = "icon-btn";
-  button.type = "button";
-  button.title = "Скопировать";
-  button.innerHTML = iconCopy();
-  button.addEventListener("click", () => copyToClipboard(url, button));
-
-  wrapper.append(link, button);
-  cell.append(wrapper);
-  return cell;
-}
-
-function makeRow(service) {
-  const row = document.createElement("tr");
-
-  const category = document.createElement("td");
-  const badge = document.createElement("span");
-  badge.className = "cat";
-  badge.textContent = service.category;
-  category.append(badge);
-
-  const site = document.createElement("td");
-  const name = document.createElement("div");
-  name.className = "site-name";
-  name.textContent = service.site;
-  site.append(name);
-  if (service.note) {
-    const note = document.createElement("div");
-    note.className = "site-note";
-    note.textContent = service.note;
-    site.append(note);
+  function shortLinkFor(id) {
+    return VP.api.replace(/\/+$/, "") + "/go?id=" + encodeURIComponent(id);
   }
 
-  const shortCell = makeLinkCell(shortLinkFor(service.id));
-  const fullCell = makeLinkCell(fullLinkFor(service));
-
-  const commission = document.createElement("td");
-  commission.className = "commission";
-  commission.innerHTML = "<b>" + service.commission + "</b><small>%</small>";
-
-  row.append(category, site, shortCell, fullCell, commission);
-  return row;
-}
-
-function updateMeta(count) {
-  const meta = document.getElementById("table-meta");
-  if (meta) meta.textContent = "Показано " + count + " из " + allServices.length;
-
-  const stat = document.getElementById("stat-count");
-  if (stat) stat.textContent = allServices.length;
-}
-
-function drawTable() {
-  const body = document.getElementById("services-body");
-  body.replaceChildren();
-
-  const list = visibleServices();
-  updateMeta(list.length);
-
-  if (list.length === 0) {
-    const row = document.createElement("tr");
-    const cell = document.createElement("td");
-    cell.colSpan = 5;
-    cell.className = "empty";
-    cell.textContent = "Ничего не нашлось.";
-    row.append(cell);
-    body.append(row);
-    return;
+  function fullLinkFor(s) {
+    const base = s.pay_url || s.payUrl || "";
+    if (!base) return "";
+    return VP.withRef(base, s.id);
   }
 
-  for (const service of list) body.append(makeRow(service));
-}
-
-async function copyToClipboard(text, button) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch (err) {
-    const scratch = document.createElement("textarea");
-    scratch.value = text;
-    document.body.append(scratch);
-    scratch.select();
-    document.execCommand("copy");
-    scratch.remove();
+  function visibleServices() {
+    if (!currentQuery) return allServices;
+    const q = currentQuery.toLowerCase();
+    return allServices.filter(function (s) {
+      return (
+        (s.site || "").toLowerCase().includes(q) ||
+        (s.category || "").toLowerCase().includes(q)
+      );
+    });
   }
 
-  button.innerHTML = iconCheck();
-  button.classList.add("done");
-  setTimeout(() => {
-    button.innerHTML = iconCopy();
-    button.classList.remove("done");
-  }, 1200);
-}
-
-async function loadCatalog() {
-  const response = await fetch(catalogPath, { cache: "no-cache" });
-  if (!response.ok) throw new Error("Не удалось загрузить каталог");
-  return response.json();
-}
-
-document.addEventListener("DOMContentLoaded", async () => {
-  const searchInput = document.getElementById("search");
-
-  try {
-    allServices = await loadCatalog();
-  } catch (err) {
-    document.getElementById("services-body").innerHTML =
-      '<tr><td colspan="5" class="empty">Ошибка загрузки каталога.</td></tr>';
-    return;
+  function iconCopy() {
+    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V5h10"/></svg>';
+  }
+  function iconCheck() {
+    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>';
   }
 
-  drawTable();
+  function makeLinkCell(url) {
+    const td = document.createElement("td");
+    const wrap = document.createElement("div");
+    wrap.className = "link-cell";
 
-  searchInput.addEventListener("input", (event) => {
-    currentQuery = event.target.value.trim();
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.className = "url";
+    try {
+      const u = new URL(url);
+      a.textContent = u.host + (u.pathname !== "/" ? u.pathname : "");
+    } catch {
+      a.textContent = url;
+    }
+
+    const btn = document.createElement("button");
+    btn.className = "icon-btn";
+    btn.type = "button";
+    btn.title = "Скопировать";
+    btn.innerHTML = iconCopy();
+    btn.addEventListener("click", async function () {
+      await VP.copy(url);
+      btn.innerHTML = iconCheck();
+      btn.classList.add("done");
+      setTimeout(function () {
+        btn.innerHTML = iconCopy();
+        btn.classList.remove("done");
+      }, 1200);
+    });
+
+    wrap.append(a, btn);
+    td.append(wrap);
+    return td;
+  }
+
+  function makeRow(s) {
+    const tr = document.createElement("tr");
+
+    const tdTitle = document.createElement("td");
+    const rowTitle = document.createElement("div");
+    rowTitle.className = "row-title";
+    const name = document.createElement("span");
+    name.className = "site-name";
+    name.textContent = s.site || "";
+    rowTitle.append(name);
+
+    if (s.category) {
+      const cat = document.createElement("span");
+      cat.className = "cat";
+      cat.textContent = s.category;
+      rowTitle.append(cat);
+    }
+    tdTitle.append(rowTitle);
+
+    const tdShort = makeLinkCell(shortLinkFor(s.id));
+    const tdFull = makeLinkCell(fullLinkFor(s));
+
+    const tdComm = document.createElement("td");
+    tdComm.className = "commission";
+    tdComm.innerHTML = "<b>" + (s.commission || 0) + "</b><small>%</small>";
+
+    tr.append(tdTitle, tdShort, tdFull, tdComm);
+    return tr;
+  }
+
+  function updateCounters(count) {
+    const meta = document.getElementById("table-meta");
+    if (meta)
+      meta.textContent = "Показано " + count + " из " + allServices.length;
+    const stat = document.getElementById("stat-count");
+    if (stat) stat.textContent = String(allServices.length);
+  }
+
+  function drawTable() {
+    const body = document.getElementById("services-body");
+    if (!body) return;
+    body.replaceChildren();
+    const list = visibleServices();
+    updateCounters(list.length);
+
+    if (!list.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 4;
+      td.className = "empty";
+      td.textContent = allServices.length
+        ? "Ничего не нашлось."
+        : "Пока ни один сайт не подтверждён. Станьте первым — «Добавить сайт».";
+      tr.append(td);
+      body.append(tr);
+      return;
+    }
+    list.forEach(function (s) {
+      body.append(makeRow(s));
+    });
+  }
+
+  async function start() {
+    const stat = document.getElementById("stat-count");
+    if (stat) stat.textContent = "0";
+
+    try {
+      const res = await fetch(VP.api.replace(/\/+$/, "") + "/api/services", {
+        cache: "no-cache",
+      });
+      if (!res.ok) throw new Error("catalog_unavailable");
+      const data = await res.json();
+      allServices = (data || []).sort(function (a, b) {
+        return (b.commission || 0) - (a.commission || 0);
+      });
+    } catch (e) {
+      allServices = [];
+      const body = document.getElementById("services-body");
+      if (body)
+        body.innerHTML =
+          '<tr><td colspan="4" class="empty">Каталог временно недоступен.</td></tr>';
+      updateCounters(0);
+      return;
+    }
+
     drawTable();
-  });
-});
+
+    const search = document.getElementById("search");
+    if (search) {
+      search.addEventListener("input", function (e) {
+        currentQuery = e.target.value.trim();
+        drawTable();
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
