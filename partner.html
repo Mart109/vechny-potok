@@ -37,7 +37,7 @@
         <p>
           Размещение бесплатное. Вы платите каталогу только процент с оплат,
           которые придут по вашей реферальной ссылке. Заявка проходит модерацию
-          1–3 рабочих дня.
+          вручную — обычно 1–3 рабочих дня.
         </p>
       </div>
     </section>
@@ -70,6 +70,7 @@
               <option>Другое</option>
             </select>
           </div>
+
           <div class="field">
             <label for="commission">Комиссия каталогу, %</label>
             <input
@@ -121,7 +122,7 @@
         </div>
 
         <div class="field">
-          <label for="email">Email для подтверждения</label>
+          <label for="email">Email для связи</label>
           <input
             type="email"
             id="email"
@@ -130,7 +131,8 @@
             placeholder="you@example.com"
           />
           <div class="hint">
-            На этот адрес придёт письмо со ссылкой для активации.
+            Рабочий email. Письмо с подтверждением не отправляется — заявку
+            проверяет модератор.
           </div>
         </div>
 
@@ -178,9 +180,9 @@
       <div class="result" id="result" hidden>
         <h3>Заявка отправлена</h3>
         <p class="result-note">
-          Скопируйте ссылки — они понадобятся сразу, как только подтвердите
-          почту.
+          Сохраните ссылки — они заработают сразу после одобрения в каталоге.
         </p>
+
         <div class="link-row">
           <span class="label">Короткая ссылка</span>
           <span class="value" id="result-short"></span>
@@ -203,6 +205,7 @@
             </svg>
           </button>
         </div>
+
         <div class="link-row">
           <span class="label">Полная ссылка</span>
           <span class="value" id="result-full"></span>
@@ -229,18 +232,9 @@
         hidden
         style="margin-top: 20px"
       >
-        <strong>Осталось подтвердить почту.</strong> Мы отправили письмо.
-        Перейдите по ссылке из письма.
-      </div>
-
-      <div
-        class="alert alert--good"
-        id="verify-ok"
-        hidden
-        style="margin-top: 20px"
-      >
-        <strong>Почта подтверждена.</strong> Заявка на модерации. После
-        одобрения сайт появится в <a href="index.html">каталоге</a>.
+        <strong>Заявка на модерации.</strong> Администратор проверит сайт и
+        опубликует его в каталоге. После публикации короткая ссылка начнёт
+        работать.
       </div>
     </main>
 

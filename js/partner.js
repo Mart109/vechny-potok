@@ -12,7 +12,6 @@
     const timerEl = document.getElementById("consent-timer");
     const errorBox = document.getElementById("form-error");
 
-    // Таймер 10 секунд
     let left = 10;
     if (consent) consent.disabled = true;
     if (submitBtn) submitBtn.disabled = true;
@@ -35,7 +34,6 @@
       });
     }
 
-    // Копирование
     document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
       btn.addEventListener("click", async function () {
         const el = document.getElementById(btn.dataset.copyTarget);
@@ -81,6 +79,7 @@
         if (submitBtn) submitBtn.disabled = !consent.checked;
         return;
       }
+
       if (
         !Number.isInteger(payload.commission) ||
         payload.commission < 5 ||
@@ -97,12 +96,16 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
+
         const text = await res.text();
         let data = {};
         try {
           data = text ? JSON.parse(text) : {};
         } catch {}
-        if (!res.ok) throw new Error(data.error || "Ошибка " + res.status);
+
+        if (!res.ok) {
+          throw new Error(data.error || "Ошибка " + res.status);
+        }
 
         form.hidden = true;
         document.getElementById("result-short").textContent =
@@ -115,12 +118,6 @@
         if (submitBtn) submitBtn.disabled = !consent.checked;
       }
     });
-
-    const params = new URLSearchParams(location.search);
-    if (params.get("verify") === "ok") {
-      document.getElementById("verify-ok").hidden = false;
-      form.hidden = true;
-    }
   }
 
   if (document.readyState === "loading") {

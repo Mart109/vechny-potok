@@ -4,13 +4,12 @@ compatibility_date = "2025-06-01"
 
 [vars]
 SITE_ORIGIN = "https://vechny-potok.pages.dev"
-SITE_NAME = "Ввысь"
-FROM_EMAIL  = "onboarding@resend.dev"
+SITE_NAME   = "Ввысь"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "vechny-potok"
-database_id = "пОКА оСТАВЛЮ тАК"
+database_id = "ee4437d5-96a5-4893-bef0-eb5e68f08893"
 
 [observability]
 enabled = true

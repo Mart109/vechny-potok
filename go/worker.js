@@ -1,11 +1,14 @@
+/* ============================================================
+   Ввысь — API (Cloudflare Worker + D1)
+   Без внешних сервисов. Модерация вручную в админке.
+   ============================================================ */
+
 const LOCAL_ORIGINS = [
   "http://localhost:8080",
   "http://127.0.0.1:8080",
   "http://localhost:8788",
   "http://127.0.0.1:8788",
 ];
-
-/* ---------- Helpers ---------- */
 
 function siteOrigin(env) {
   return String(env.SITE_ORIGIN || "https://vechny-potok.pages.dev").replace(
@@ -69,17 +72,16 @@ function randomToken(len = 32) {
 }
 
 function safeId(site) {
-  return (
-    String(site)
-      .toLowerCase()
-      .replace(/[^a-z0-9а-яё]+/gi, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 48) || randomToken(6)
-  );
+  const base = String(site)
+    .toLowerCase()
+    .replace(/[^a-z0-9\u0400-\u04FF]+/gi, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  return base || "site-" + randomToken(4);
 }
 
 function isValidEmail(e) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e));
 }
 
 function isValidUrl(u) {
@@ -91,24 +93,10 @@ function isValidUrl(u) {
   }
 }
 
-function escapeHtml(s) {
-  return String(s).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[c],
-  );
-}
-
 /* ---------- Rate limiting (in-memory per isolate) ---------- */
 
 const RATE = new Map();
-function rateLimit(key, max = 10, windowMs = 60_000) {
+function rateLimit(key, max = 10, windowMs = 60000) {
   const now = Date.now();
   let entry = RATE.get(key);
   if (!entry || now > entry.reset) {
@@ -139,67 +127,17 @@ async function requireAdmin(request, env) {
       await env.DB.prepare("DELETE FROM sessions WHERE token = ?")
         .bind(token)
         .run();
-    } catch {}
+    } catch (e) {
+      console.error("session_cleanup_failed", e);
+    }
     return null;
   }
 
   return token;
 }
 
-/* ---------- Resend ---------- */
-
-async function sendVerifyEmail(env, apiOrigin, to, site, token) {
-  if (!env.RESEND_API_KEY) {
-    console.log("RESEND_API_KEY missing, email skipped");
-    return;
-  }
-
-  const brand = env.SITE_NAME || "Ввысь";
-  const verifyUrl =
-    apiOrigin + "/api/verify?token=" + encodeURIComponent(token);
-
-  const html = `
-    <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto;color:#0f172a">
-      <h2 style="margin:0 0 8px;font-size:22px">Подтвердите почту</h2>
-      <p style="color:#475569;line-height:1.6;margin:0 0 16px">
-        Вы добавили <b>${escapeHtml(site)}</b> в каталог «${escapeHtml(brand)}».
-        Нажмите кнопку ниже — после этого заявка уйдёт на модерацию.
-      </p>
-      <p style="margin:24px 0">
-        <a href="${verifyUrl}"
-           style="display:inline-block;background:#2563eb;color:#ffffff;padding:12px 24px;
-                  border-radius:8px;text-decoration:none;font-weight:600">
-          Подтвердить почту
-        </a>
-      </p>
-      <p style="color:#94a3b8;font-size:12px;line-height:1.5;margin:0">
-        Если кнопка не работает — скопируйте ссылку:<br>
-        <span style="word-break:break-all">${verifyUrl}</span>
-      </p>
-    </div>`;
-
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + env.RESEND_API_KEY,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: `${brand} <${env.FROM_EMAIL || "onboarding@resend.dev"}>`,
-      to: [to],
-      subject: `Подтвердите почту — ${brand}`,
-      html,
-    }),
-  });
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    console.error("resend_failed", res.status, text);
-  }
-}
-
 /* ============================================================
-   PUBLIC HANDLERS
+   PUBLIC
    ============================================================ */
 
 async function handleServicesGet(env) {
@@ -214,7 +152,7 @@ async function handleServicesGet(env) {
 
 async function handleServicesPost(request, env, url) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  if (!rateLimit("reg:" + ip, 5, 10 * 60_000)) {
+  if (!rateLimit("reg:" + ip, 5, 10 * 60000)) {
     return error("Слишком много попыток. Попробуйте позже.", 429);
   }
 
@@ -240,45 +178,28 @@ async function handleServicesPost(request, env, url) {
   if (!isValidUrl(landingUrl)) return error("Некорректный URL лендинга");
   if (!isValidUrl(payUrl)) return error("Некорректный URL оплаты");
   if (!Number.isInteger(commission) || commission < 5 || commission > 50) {
-    return error("Доля: целое число от 5 до 50");
+    return error("Комиссия: целое число от 5 до 50");
   }
   if (!isValidEmail(email)) return error("Некорректный email");
 
-  const id = safeId(site);
+  let id = safeId(site);
   const exists = await env.DB.prepare("SELECT id FROM services WHERE id = ?")
     .bind(id)
     .first();
-  if (exists) {
-    return error("Сайт с таким названием уже есть. Измените название.", 409);
-  }
 
-  const verifyToken = randomToken(24);
+  if (exists) {
+    id = id + "-" + randomToken(3);
+  }
 
   await env.DB.prepare(
     `INSERT INTO services
-     (id, site, category, landing_url, pay_url, commission, email, status, verify_token)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+     (id, site, category, landing_url, pay_url, commission, email, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`,
   )
-    .bind(
-      id,
-      site,
-      category,
-      landingUrl,
-      payUrl,
-      commission,
-      email,
-      verifyToken,
-    )
+    .bind(id, site, category, landingUrl, payUrl, commission, email)
     .run();
 
   const apiOrigin = url.origin;
-
-  try {
-    await sendVerifyEmail(env, apiOrigin, email, site, verifyToken);
-  } catch (e) {
-    console.error("send_email_error", e);
-  }
-
   const shortUrl = apiOrigin + "/go?id=" + encodeURIComponent(id);
   const fullUrl =
     payUrl +
@@ -287,34 +208,6 @@ async function handleServicesPost(request, env, url) {
     encodeURIComponent(id);
 
   return json({ id, shortUrl, fullUrl }, 201);
-}
-
-async function handleVerify(env, token) {
-  const back = siteOrigin(env) + "/partner.html";
-
-  if (!token) {
-    return Response.redirect(back + "?verify=invalid", 302);
-  }
-
-  const row = await env.DB.prepare(
-    "SELECT id, status FROM services WHERE verify_token = ?",
-  )
-    .bind(token)
-    .first();
-
-  if (!row) {
-    return Response.redirect(back + "?verify=invalid", 302);
-  }
-
-  if (row.status === "pending") {
-    await env.DB.prepare(
-      "UPDATE services SET status = 'verified', verified_at = datetime('now'), verify_token = NULL WHERE id = ?",
-    )
-      .bind(row.id)
-      .run();
-  }
-
-  return Response.redirect(back + "?verify=ok", 302);
 }
 
 async function handleGo(request, env, url) {
@@ -347,19 +240,23 @@ async function handleGo(request, env, url) {
     console.error("click_log_failed", e);
   }
 
-  const dest = new URL(row.landing_url);
-  dest.searchParams.set("ref", "vp");
-  dest.searchParams.set("subid", id);
-  return Response.redirect(dest.toString(), 302);
+  try {
+    const dest = new URL(row.landing_url);
+    dest.searchParams.set("ref", "vp");
+    dest.searchParams.set("subid", id);
+    return Response.redirect(dest.toString(), 302);
+  } catch {
+    return new Response("Некорректный URL лендинга", { status: 500 });
+  }
 }
 
 /* ============================================================
-   ADMIN HANDLERS
+   ADMIN
    ============================================================ */
 
 async function handleAdminLogin(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  if (!rateLimit("login:" + ip, 5, 5 * 60_000)) {
+  if (!rateLimit("login:" + ip, 5, 5 * 60000)) {
     return error("Слишком много попыток входа", 429);
   }
 
@@ -376,7 +273,9 @@ async function handleAdminLogin(request, env) {
     await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?")
       .bind(nowIso())
       .run();
-  } catch {}
+  } catch (e) {
+    console.error("old_sessions_cleanup_failed", e);
+  }
 
   const token = randomToken(48);
   const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
@@ -393,7 +292,7 @@ async function handleAdminStats(env) {
     "SELECT COUNT(*) AS c FROM services",
   ).first();
   const pending = await env.DB.prepare(
-    "SELECT COUNT(*) AS c FROM services WHERE status IN ('pending','verified')",
+    "SELECT COUNT(*) AS c FROM services WHERE status = 'pending'",
   ).first();
   const approved = await env.DB.prepare(
     "SELECT COUNT(*) AS c FROM services WHERE status = 'approved'",
@@ -419,23 +318,24 @@ async function handleAdminServices(env, url) {
              FROM services WHERE 1=1`;
   const params = [];
 
-  if (
-    status &&
-    ["pending", "verified", "approved", "rejected"].includes(status)
-  ) {
+  if (status && ["pending", "approved", "rejected"].includes(status)) {
     sql += " AND status = ?";
     params.push(status);
   }
+
   if (q) {
     sql += " AND (site LIKE ? OR category LIKE ? OR email LIKE ?)";
     const like = "%" + q + "%";
     params.push(like, like, like);
   }
+
   sql += " ORDER BY created_at DESC LIMIT 500";
 
-  const { results } = await env.DB.prepare(sql)
-    .bind(...params)
-    .all();
+  const stmt = params.length
+    ? env.DB.prepare(sql).bind(...params)
+    : env.DB.prepare(sql);
+
+  const { results } = await stmt.all();
   return json(results || []);
 }
 
@@ -453,6 +353,7 @@ async function handleAdminPatch(request, env, id) {
   const row = await env.DB.prepare("SELECT status FROM services WHERE id = ?")
     .bind(id)
     .first();
+
   if (!row) return error("Заявка не найдена", 404);
 
   if (action === "approve") {
@@ -499,8 +400,6 @@ export default {
     const respond = (res) => withCors(res, env, origin);
 
     try {
-      /* ---- public ---- */
-
       if (url.pathname === "/api/services" && method === "GET") {
         return respond(await handleServicesGet(env));
       }
@@ -509,21 +408,13 @@ export default {
         return respond(await handleServicesPost(request, env, url));
       }
 
-      if (url.pathname === "/api/verify" && method === "GET") {
-        return await handleVerify(env, url.searchParams.get("token"));
-      }
-
       if (url.pathname === "/go" && method === "GET") {
         return await handleGo(request, env, url);
       }
 
-      /* ---- admin login ---- */
-
       if (url.pathname === "/api/admin/login" && method === "POST") {
         return respond(await handleAdminLogin(request, env));
       }
-
-      /* ---- admin protected ---- */
 
       if (url.pathname.startsWith("/api/admin/")) {
         const token = await requireAdmin(request, env);
