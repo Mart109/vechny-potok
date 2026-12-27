@@ -130,12 +130,13 @@ code {
 .nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   font-size: 14px;
+  flex-wrap: wrap;
 }
 .nav a {
   color: var(--muted);
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
   font-weight: 400;
   transition:
@@ -206,7 +207,7 @@ code {
   font-weight: 400;
 }
 
-/* ---------- Плитки статистики ---------- */
+/* ---------- Stats ---------- */
 
 .stats {
   display: grid;
@@ -245,7 +246,6 @@ code {
   flex: 0 0 auto;
 }
 
-/* Единая высота для всех значений — чтобы подписи стояли на одной линии */
 .stat-value {
   font-size: 30px;
   font-weight: 400;
@@ -257,14 +257,12 @@ code {
   white-space: nowrap;
   display: block;
 }
-
 .stat-value small {
   font-size: 17px;
   font-weight: 400;
   color: var(--primary);
   margin-left: 2px;
 }
-
 .stat-value--text {
   font-size: 22px;
   letter-spacing: -0.01em;
@@ -272,7 +270,6 @@ code {
 
 .stat-label {
   font-size: 13px;
-  letter-spacing: 0;
   color: var(--muted);
   font-weight: 400;
   margin-top: 8px;
@@ -303,8 +300,12 @@ code {
 .section-meta {
   color: var(--muted);
   font-size: 13px;
-  margin-top: 4px;
+  margin-top: 6px;
   font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 /* ---------- Кнопки ---------- */
@@ -325,6 +326,7 @@ code {
   cursor: pointer;
   transition: all 0.15s;
   text-decoration: none;
+  font-family: inherit;
 }
 .btn:hover {
   border-color: var(--primary);
@@ -349,6 +351,21 @@ code {
 .btn--ghost:hover {
   background: var(--surface-2);
   color: var(--text);
+}
+.btn--danger {
+  border-color: #fecaca;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.btn--danger:hover {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+.btn--sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
 }
 .btn[disabled] {
   opacity: 0.45;
@@ -447,8 +464,8 @@ tbody tr:last-child td {
 }
 
 .cat {
+  display: inline-block;
   font-size: 11px;
-  letter-spacing: 0.2px;
   color: var(--primary);
   background: var(--primary-soft);
   padding: 3px 8px;
@@ -488,6 +505,7 @@ tbody tr:last-child td {
   cursor: pointer;
   border-radius: 6px;
   transition: all 0.12s;
+  text-decoration: none;
 }
 .icon-btn:hover {
   border-color: var(--primary);
@@ -524,6 +542,33 @@ tbody tr:last-child td {
   color: var(--muted);
   padding: 52px 20px;
   font-size: 14px;
+}
+
+/* ---------- Статус-бейджи ---------- */
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.st-pending {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.st-approved {
+  background: var(--good-soft);
+  color: var(--good);
+}
+.st-hidden {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.st-rejected {
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 /* ---------- Формы ---------- */
@@ -577,11 +622,6 @@ tbody tr:last-child td {
   margin-top: 6px;
   line-height: 1.5;
 }
-.field .error {
-  color: var(--danger);
-  font-size: 12px;
-  margin-top: 6px;
-}
 
 .row-2 {
   display: grid;
@@ -605,7 +645,6 @@ tbody tr:last-child td {
   border-color: var(--good);
   background: var(--good-soft);
 }
-
 .consent-line {
   display: flex;
   align-items: flex-start;
@@ -624,7 +663,6 @@ tbody tr:last-child td {
   color: var(--text);
   font-weight: 400;
 }
-
 .consent-timer {
   margin-top: 10px;
   font-size: 12px;
@@ -639,7 +677,7 @@ tbody tr:last-child td {
   color: var(--good);
 }
 
-/* ---------- Результат ---------- */
+/* ---------- Результат / Кабинет ---------- */
 
 .result {
   border: 1px solid var(--line);
@@ -658,6 +696,7 @@ tbody tr:last-child td {
   color: var(--muted);
   font-size: 13px;
   margin: 0 0 16px;
+  line-height: 1.5;
 }
 
 .link-row {
@@ -682,6 +721,70 @@ tbody tr:last-child td {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.cabinet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+.cabinet-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.cabinet-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.cabinet-value {
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.cabinet-value--text {
+  font-size: 18px;
+}
+
+.cabinet-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.danger-zone {
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid #fecaca;
+  background: var(--danger-soft);
+  border-radius: var(--radius);
+}
+.danger-zone h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--danger);
+}
+.danger-zone .result-note {
+  color: #7f1d1d;
+  margin-bottom: 14px;
+}
+
+.confirm-box {
+  border: 1px solid #fecaca;
+  background: #fff;
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+.confirm-box p {
+  margin: 0;
+  font-size: 13px;
 }
 
 /* ---------- Alert ---------- */
@@ -760,6 +863,40 @@ tbody tr:last-child td {
   margin-top: 4px;
 }
 
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.tab {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.tab:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.tab.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.admin-actions {
+  white-space: nowrap;
+}
+.admin-actions .btn {
+  margin-right: 6px;
+}
+
 /* ---------- Соглашение ---------- */
 
 .legal-page .wrap {
@@ -833,6 +970,9 @@ tbody tr:last-child td {
   .stats,
   .admin-stats {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .cabinet-grid {
+    grid-template-columns: 1fr;
   }
   .row-2 {
     grid-template-columns: 1fr;

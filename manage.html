@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ввысь — кабинет партнёра</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="assets/logo.jpeg" type="image/jpeg" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="form-page">
+    <header class="site-header">
+      <div class="inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark"
+            ><img src="assets/logo.jpeg" alt="Ввысь"
+          /></span>
+          <span class="brand-name">Ввысь<small>кабинет партнёра</small></span>
+        </a>
+        <nav class="nav">
+          <a href="index.html">Каталог</a>
+          <a href="partner.html">Добавить сайт</a>
+          <a href="manage.html" class="is-active">Кабинет</a>
+          <a href="consent.html">Соглашение</a>
+        </nav>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="inner">
+        <span class="eyebrow">Личный кабинет</span>
+        <h1>Управление вашим сайтом</h1>
+        <p>
+          Войдите по email и паролю, чтобы посмотреть статистику, скрыть сайт с
+          публикации или изменить данные.
+        </p>
+      </div>
+    </section>
+
+    <main class="wrap">
+      <div class="alert alert--danger" id="cabinet-error" hidden></div>
+
+      <!-- Вход -->
+      <div class="admin-login" id="login-view" style="margin-top: 0">
+        <h2>Вход в кабинет</h2>
+        <p>Используйте email и пароль, указанные при добавлении сайта.</p>
+
+        <form id="login-form" novalidate autocomplete="off">
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input
+              type="email"
+              id="login-email"
+              name="email"
+              required
+              placeholder="you@example.com"
+            />
+          </div>
+          <div class="field">
+            <label for="login-password">Пароль</label>
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              required
+              placeholder="••••••••"
+            />
+          </div>
+          <button type="submit" class="btn btn--primary" style="width: 100%">
+            Войти
+          </button>
+          <div
+            class="alert alert--danger"
+            id="login-error"
+            hidden
+            style="margin-top: 16px"
+          ></div>
+        </form>
+      </div>
+
+      <!-- Кабинет -->
+      <div id="cabinet-view" hidden>
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="m-site">—</h2>
+            <div class="section-meta" id="m-meta">
+              <span class="cat" id="m-category">—</span>
+              <span id="m-status-badge" class="status-badge st-pending">—</span>
+            </div>
+          </div>
+          <button class="btn btn--ghost" id="btn-logout" type="button">
+            Выйти
+          </button>
+        </div>
+
+        <div class="alert" id="m-status-alert" hidden></div>
+
+        <div class="cabinet-grid">
+          <div class="cabinet-card">
+            <div class="cabinet-label">Комиссия каталогу</div>
+            <div class="cabinet-value" id="m-commission">—</div>
+          </div>
+          <div class="cabinet-card">
+            <div class="cabinet-label">Кликов по ссылке</div>
+            <div class="cabinet-value" id="m-clicks">—</div>
+          </div>
+          <div class="cabinet-card">
+            <div class="cabinet-label">Создано</div>
+            <div class="cabinet-value cabinet-value--text" id="m-created">
+              —
+            </div>
+          </div>
+        </div>
+
+        <div class="result" style="margin-top: 20px">
+          <h3>Ссылки</h3>
+          <p class="result-note">
+            Короткая ссылка ведёт на лендинг через редирект каталога. Полная —
+            сразу на оплату.
+          </p>
+
+          <div class="link-row">
+            <span class="label">Короткая</span>
+            <span class="value" id="m-short"></span>
+            <button
+              class="icon-btn"
+              type="button"
+              data-copy-target="m-short"
+              title="Скопировать"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <rect x="9" y="9" width="11" height="11" rx="1" />
+                <path d="M5 15V5h10" />
+              </svg>
+            </button>
+            <a
+              class="icon-btn"
+              id="m-short-open"
+              target="_blank"
+              rel="noopener"
+              title="Открыть"
+              href="#"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <path d="M7 17L17 7M9 7h8v8" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="link-row">
+            <span class="label">Полная</span>
+            <span class="value" id="m-full"></span>
+            <button
+              class="icon-btn"
+              type="button"
+              data-copy-target="m-full"
+              title="Скопировать"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <rect x="9" y="9" width="11" height="11" rx="1" />
+                <path d="M5 15V5h10" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="cabinet-actions">
+          <button class="btn btn--ghost" id="btn-hide" type="button">
+            Скрыть с публикации
+          </button>
+          <button
+            class="btn btn--primary"
+            id="btn-publish"
+            type="button"
+            hidden
+          >
+            Опубликовать снова
+          </button>
+          <button class="btn" id="btn-edit-toggle" type="button">
+            Редактировать данные
+          </button>
+        </div>
+
+        <!-- Редактирование -->
+        <form id="edit-form" class="result" style="margin-top: 16px" hidden>
+          <h3>Редактирование</h3>
+          <p class="result-note">
+            Если изменить адрес лендинга, оплаты или комиссию — сайт вернётся на
+            модерацию.
+          </p>
+
+          <div class="field">
+            <label for="edit-site">Название</label>
+            <input type="text" id="edit-site" required />
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="edit-category">Категория</label>
+              <select id="edit-category" required>
+                <option>Обучение</option>
+                <option>Клининг</option>
+                <option>Строительство</option>
+                <option>Финансы</option>
+                <option>Здоровье</option>
+                <option>IT и сервисы</option>
+                <option>Другое</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="edit-commission">Комиссия, %</label>
+              <input
+                type="number"
+                id="edit-commission"
+                min="5"
+                max="50"
+                step="1"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="edit-landing">URL лендинга</label>
+            <input type="url" id="edit-landing" required />
+          </div>
+
+          <div class="field">
+            <label for="edit-pay">URL оплаты</label>
+            <input type="url" id="edit-pay" required />
+          </div>
+
+          <div class="alert alert--danger" id="edit-error" hidden></div>
+
+          <div style="display: flex; gap: 10px">
+            <button type="submit" class="btn btn--primary">Сохранить</button>
+            <button type="button" class="btn btn--ghost" id="edit-cancel">
+              Отмена
+            </button>
+          </div>
+        </form>
+
+        <!-- Опасная зона -->
+        <div class="danger-zone">
+          <h3>Удаление заявки</h3>
+          <p class="result-note">
+            Удаление необратимо: сайт пропадёт из каталога, короткая ссылка
+            перестанет работать, история кликов сотрётся. Если нужно временно
+            убрать сайт — используйте кнопку «Скрыть с публикации».
+          </p>
+
+          <div id="delete-start-wrap">
+            <button class="btn btn--danger" id="delete-start" type="button">
+              Удалить навсегда
+            </button>
+          </div>
+
+          <div id="delete-confirm-box" class="confirm-box" hidden>
+            <p>
+              <strong>Вы точно хотите удалить сайт навсегда?</strong>
+              Восстановить будет нельзя.
+            </p>
+            <div style="display: flex; gap: 10px; margin-top: 12px">
+              <button class="btn btn--danger" id="delete-yes" type="button">
+                Да, удалить
+              </button>
+              <button class="btn btn--ghost" id="delete-cancel" type="button">
+                Отмена
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="alert alert--good"
+          id="deleted-box"
+          hidden
+          style="margin-top: 20px"
+        >
+          <strong>Заявка удалена.</strong> Сайт снят с публикации, ссылки больше
+          не работают.
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="inner">
+        <span>© Ввысь, 2026</span>
+        <span
+          ><a href="consent.html">Соглашение партнёра</a> ·
+          <a href="index.html">Каталог</a></span
+        >
+      </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/manage.js"></script>
+  </body>
+</html>

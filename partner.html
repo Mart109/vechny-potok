@@ -25,6 +25,7 @@
         <nav class="nav">
           <a href="index.html">Каталог</a>
           <a href="partner.html" class="is-active">Добавить сайт</a>
+          <a href="manage.html">Кабинет</a>
           <a href="consent.html">Соглашение</a>
         </nav>
       </div>
@@ -84,8 +85,7 @@
               placeholder="10"
             />
             <div class="hint">
-              От 5 до 50. Сколько вы отдаёте каталогу с каждой оплаты. Чем выше
-              — тем выше сайт в списке.
+              От 5 до 50. Чем выше — тем выше сайт в списке.
             </div>
           </div>
         </div>
@@ -100,8 +100,8 @@
             placeholder="https://example.com/"
           />
           <div class="hint">
-            Куда попадёт клиент по короткой ссылке. Страница должна открываться
-            без авторизации.
+            Куда попадёт клиент по короткой ссылке. Должна открываться без
+            авторизации.
           </div>
         </div>
 
@@ -115,24 +115,39 @@
             placeholder="https://example.com/pay"
           />
           <div class="hint">
-            Страница с кнопкой «Купить». На лендинге внизу поставьте кнопку,
-            ведущую сюда, и передайте метки <code>ref=vp</code> и
-            <code>subid</code>.
+            Страница с кнопкой «Купить». Передавайте на неё метки
+            <code>ref=vp</code> и <code>subid</code>.
           </div>
         </div>
 
-        <div class="field">
-          <label for="email">Email для связи</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            required
-            placeholder="you@example.com"
-          />
-          <div class="hint">
-            Рабочий email. Письмо с подтверждением не отправляется — заявку
-            проверяет модератор.
+        <div class="row-2">
+          <div class="field">
+            <label for="email">Email для входа в кабинет</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              placeholder="you@example.com"
+            />
+            <div class="hint">
+              По нему вы будете входить в личный кабинет партнёра.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Пароль для кабинета</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              minlength="6"
+              placeholder="Минимум 6 символов"
+            />
+            <div class="hint">
+              Позволит скрыть сайт или изменить данные без участия админа.
+            </div>
           </div>
         </div>
 
@@ -140,11 +155,11 @@
           <div class="consent-line">
             <input type="checkbox" id="consent" disabled />
             <label for="consent">
-              Я прочитал(а) и принимаю условия
+              Я принимаю условия
               <a href="consent.html" target="_blank" rel="noopener"
                 >соглашения партнёра</a
               >. Подтверждаю, что владею сайтом, и обязуюсь передавать метки
-              <code>ref=vp</code> и <code>subid</code> в платёжную систему.
+              <code>ref=vp</code> и <code>subid</code>.
             </label>
           </div>
           <div class="consent-timer" id="consent-timer">
@@ -180,7 +195,9 @@
       <div class="result" id="result" hidden>
         <h3>Заявка отправлена</h3>
         <p class="result-note">
-          Сохраните ссылки — они заработают сразу после одобрения в каталоге.
+          Сайт появится в каталоге после проверки модератором. В любой момент вы
+          можете войти в <a href="manage.html">личный кабинет</a> по email и
+          паролю.
         </p>
 
         <div class="link-row">
@@ -190,6 +207,7 @@
             class="icon-btn"
             type="button"
             data-copy-target="result-short"
+            title="Скопировать"
           >
             <svg
               width="14"
@@ -209,7 +227,36 @@
         <div class="link-row">
           <span class="label">Полная ссылка</span>
           <span class="value" id="result-full"></span>
-          <button class="icon-btn" type="button" data-copy-target="result-full">
+          <button
+            class="icon-btn"
+            type="button"
+            data-copy-target="result-full"
+            title="Скопировать"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <rect x="9" y="9" width="11" height="11" rx="1" />
+              <path d="M5 15V5h10" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="link-row">
+          <span class="label">Быстрый вход</span>
+          <span class="value" id="result-manage"></span>
+          <button
+            class="icon-btn"
+            type="button"
+            data-copy-target="result-manage"
+            title="Скопировать"
+          >
             <svg
               width="14"
               height="14"
@@ -232,9 +279,9 @@
         hidden
         style="margin-top: 20px"
       >
-        <strong>Заявка на модерации.</strong> Администратор проверит сайт и
-        опубликует его в каталоге. После публикации короткая ссылка начнёт
-        работать.
+        <strong>Заявка на модерации.</strong> После одобрения короткая ссылка
+        заработает. Для управления сайтом заходите в
+        <a href="manage.html">Кабинет</a> по вашему email и паролю.
       </div>
     </main>
 

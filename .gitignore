@@ -6,3 +6,4 @@ node_modules/
 .idea/
 .dev.vars
 .wrangler/
+.dev.vars

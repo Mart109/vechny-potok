@@ -66,6 +66,7 @@
         landingUrl: String(fd.get("landingUrl") || "").trim(),
         payUrl: String(fd.get("payUrl") || "").trim(),
         email: String(fd.get("email") || "").trim(),
+        password: String(fd.get("password") || ""),
       };
 
       if (
@@ -76,6 +77,12 @@
         !payload.email
       ) {
         showError("Заполните все поля.");
+        if (submitBtn) submitBtn.disabled = !consent.checked;
+        return;
+      }
+
+      if (payload.password.length < 6) {
+        showError("Пароль должен содержать минимум 6 символов.");
         if (submitBtn) submitBtn.disabled = !consent.checked;
         return;
       }
@@ -102,15 +109,16 @@
         try {
           data = text ? JSON.parse(text) : {};
         } catch {}
-
-        if (!res.ok) {
-          throw new Error(data.error || "Ошибка " + res.status);
-        }
+        if (!res.ok) throw new Error(data.error || "Ошибка " + res.status);
 
         form.hidden = true;
+
         document.getElementById("result-short").textContent =
           data.shortUrl || "";
         document.getElementById("result-full").textContent = data.fullUrl || "";
+        const manageEl = document.getElementById("result-manage");
+        if (manageEl) manageEl.textContent = data.manageUrl || "";
+
         document.getElementById("result").hidden = false;
         document.getElementById("result-alert").hidden = false;
       } catch (err) {

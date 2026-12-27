@@ -17,19 +17,14 @@
           /></span>
           <span class="brand-name">Ввысь<small>админ-панель</small></span>
         </a>
-        <nav class="nav">
-          <a href="index.html">Каталог</a>
-        </nav>
+        <nav class="nav"><a href="index.html">Каталог</a></nav>
       </div>
     </header>
 
     <main class="wrap">
       <div class="admin-login" id="admin-login">
         <h2>Вход в админку</h2>
-        <p>
-          Введите ключ администратора. Он задан в секретах воркера как
-          <code>ADMIN_KEY</code>.
-        </p>
+        <p>Введите ключ администратора (<code>ADMIN_KEY</code>).</p>
         <form id="admin-login-form" novalidate autocomplete="off">
           <div class="field">
             <label for="admin-key">Ключ доступа</label>
@@ -84,6 +79,22 @@
           </div>
         </div>
 
+        <div class="filter-tabs" id="filter-tabs">
+          <button type="button" class="tab is-active" data-status="all">
+            Все
+          </button>
+          <button type="button" class="tab" data-status="pending">
+            На модерации
+          </button>
+          <button type="button" class="tab" data-status="approved">
+            Опубликованы
+          </button>
+          <button type="button" class="tab" data-status="hidden">Скрыты</button>
+          <button type="button" class="tab" data-status="rejected">
+            Отклонены
+          </button>
+        </div>
+
         <div class="toolbar">
           <input
             id="admin-search"
@@ -99,7 +110,7 @@
               <tr>
                 <th>Сайт</th>
                 <th>Email</th>
-                <th>Доля</th>
+                <th>Комиссия</th>
                 <th>Клики</th>
                 <th>Статус</th>
                 <th>Действия</th>
